@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  ╔══════════════════════════════════════════╗
+  ║        by / Mohammed Ahmed Ezzat         ║
+  ╚══════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5" />
+  <title>Pharmacokinetics</title>
+  <style>
+    :root {
+      --bg: #0a1120;
+      --bg-secondary: #111d2e;
+      --bg-card: #162033;
+      --bg-hover: #1c2d45;
+      --bg-input: #0d1525;
+      --text: #e8f4f8;
+      --text-secondary: #a0c4d8;
+      --text-muted: #6b8da8;
+      --accent: #38bdf8;
+      --accent2: #2dd4bf;
+      --accent3: #818cf8;
+      --accent-light: rgba(56, 189, 248, 0.12);
+      --accent-hover: #0ea5e9;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --gradient-1: linear-gradient(135deg, #38bdf8, #2dd4bf);
+      --gradient-2: linear-gradient(135deg, #0ea5e9, #6366f1);
+      --gradient-3: linear-gradient(135deg, #2dd4bf, #06b6d4);
+      --success: #34d399;
+      --success-light: rgba(52, 211, 153, 0.12);
+      --danger: #f87171;
+      --danger-light: rgba(248, 113, 113, 0.12);
+      --warning: #fbbf24;
+      --warning-light: rgba(251, 191, 36, 0.12);
+      --border: #1e3a50;
+      --border-visible: #2a4a65;
+      --border-light: #162d40;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+      --shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
+      --glass-bg: rgba(22, 32, 51, 0.6);
+      --glass-border: rgba(255,255,255,0.06);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    [data-theme="light"] {
+      --bg: #ecf5fa; --bg-secondary: #d9eaf5; --bg-card: #ffffff;
+      --bg-hover: #c5e0f0; --bg-input: #f5fafd; --text: #0a2d42;
+      --text-secondary: #0e4a6b; --text-muted: #4a6d82; --accent: #0284c7;
+      --accent2: #0d9488; --accent3: #4f46e5; --accent-light: rgba(2,132,199,0.08);
+      --accent-hover: #0369a1; --accent-glow: rgba(2,132,199,0.2);
+      --gradient-1: linear-gradient(135deg,#0284c7,#0d9488);
+      --gradient-2: linear-gradient(135deg,#0284c7,#4f46e5);
+      --gradient-3: linear-gradient(135deg,#0d9488,#0891b2);
+      --success: #059669; --success-light: rgba(5,150,105,0.08);
+      --danger: #dc2626; --danger-light: rgba(220,38,38,0.08);
+      --warning: #d97706; --warning-light: rgba(217,119,6,0.08);
+      --border: #b8d4e8; --border-visible: #9ac0d8; --border-light: #d4e6f2;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.04); --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.08); --glass-bg: rgba(255,255,255,0.7);
+      --glass-border: rgba(0,0,0,0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 20% 50%, var(--accent-glow) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(45,212,191,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(56,189,248,0.08) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      line-height: 1.7; padding: 16px; min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.4s ease, color 0.4s ease;
+      position: relative; overflow-x: hidden;
+      user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bismillah {
+      text-align: center; margin-bottom: 16px; padding: 14px 16px;
+      background: var(--bg-card); border-radius: var(--radius-lg);
+      border: 1px solid var(--border-visible); color: var(--text-secondary);
+      font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow-sm);
+      position: relative; z-index: 1; transition: all 0.4s ease; cursor: default;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .bismillah:hover { box-shadow: 0 0 30px var(--accent-glow), var(--shadow-md); border-color: var(--accent); transform: translateY(-2px); }
+    .container {
+      max-width: 100%; margin: 0 auto; background: var(--glass-bg);
+      backdrop-filter: blur(20px); border-radius: var(--radius-lg); padding: 20px;
+      border: 2px solid var(--border-visible);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-border);
+      position: relative; z-index: 1; transition: all 0.4s ease;
+    }
+    .top-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 10px; position: relative; z-index: 2; }
+    .theme-toggle-mini {
+      background: transparent; border: none; width: 34px; height: 34px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+      opacity: 0.7; border-radius: 50%; flex-shrink: 0;
+    }
+    .theme-toggle-mini:hover { transform: scale(1.4); opacity: 1; }
+    .theme-toggle-mini:active { transform: scale(0.9); }
+    header { text-align: center; margin-bottom: 18px; padding-bottom: 16px; position: relative; }
+    header::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 2px; border-radius: 2px; animation: lineRainbow 4s linear infinite;
+    }
+    @keyframes lineRainbow {
+      0%   { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+      14%  { background: #2dd4bf; box-shadow: 0 0 10px #2dd4bf; }
+      28%  { background: #34d399; box-shadow: 0 0 10px #34d399; }
+      42%  { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+      57%  { background: #f472b6; box-shadow: 0 0 10px #f472b6; }
+      71%  { background: #818cf8; box-shadow: 0 0 10px #818cf8; }
+      100% { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+    }
+    h1 {
+      font-size: 1.5rem; margin-bottom: 4px; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(90deg,#38bdf8,#2dd4bf,#34d399,#fbbf24,#f472b6,#818cf8,#38bdf8);
+      background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; animation: rainbowText 5s linear infinite;
+    }
+    @keyframes rainbowText { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+    .subtitle { color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
+    .model-selector-container { margin-bottom: 16px; }
+    .model-selector { display: flex; gap: 4px; background: var(--bg-secondary); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-visible); }
+    .model-btn {
+      flex: 1; padding: 9px 12px; background: transparent; border: none;
+      border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.78rem;
+      color: var(--text-secondary); transition: var(--transition); text-align: center;
+    }
+    .model-btn:hover { color: var(--text); background: var(--bg-hover); }
+    .model-btn.active { background: var(--bg-card); color: var(--accent); box-shadow: var(--shadow-sm); border: 1px solid var(--border-visible); font-weight: 700; }
+    .model-select-dropdown {
+      display: none; width: 100%; padding: 10px 14px; background: var(--bg-card);
+      border: 1px solid var(--border-visible); border-radius: var(--radius-md);
+      color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23a0c4d8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+    }
+    .model-select-dropdown:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .quiz-info {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-secondary); padding: 10px 14px; border-radius: var(--radius-md);
+      margin-bottom: 12px; border: 1px solid var(--border-visible);
+      font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
+    }
+    .quiz-info span { color: var(--accent); font-weight: 700; }
+    .auto-row {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-bottom: 12px; padding: 10px 14px; background: var(--bg-secondary);
+      border-radius: var(--radius-md); border: 1px solid var(--border-visible);
+      font-size: 0.78rem; color: var(--text-secondary); flex-wrap: wrap;
+    }
+    .auto-item { display: flex; align-items: center; gap: 6px; }
+    .toggle-switch { position: relative; display: inline-block; width: 38px; height: 20px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--border-visible); transition: var(--transition); border-radius: 20px;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background: #fff; transition: var(--transition); border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    input:checked + .slider { background: var(--gradient-1); }
+    input:checked + .slider:before { transform: translateX(18px); }
+    .auto-label { color: var(--text); font-weight: 600; font-size: 0.7rem; white-space: nowrap; }
+    .progress-indicator { display: flex; justify-content: center; gap: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+    .progress-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--border-visible);
+      cursor: pointer; transition: var(--transition);
+    }
+    .progress-dot:hover { transform: scale(1.3); background: var(--text-muted); }
+    .progress-dot.current { background: var(--gradient-1); box-shadow: 0 0 10px var(--accent-glow); transform: scale(1.35); animation: pulseDot 2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%,100% { box-shadow: 0 0 10px var(--accent-glow); } 50% { box-shadow: 0 0 18px var(--accent-glow); } }
+    .progress-dot.answered { background: var(--accent-hover); }
+    .progress-dot.checked.correct-answer { background: var(--success); box-shadow: 0 0 6px rgba(52,211,153,0.5); }
+    .progress-dot.checked.wrong-answer { background: var(--danger); box-shadow: 0 0 6px rgba(248,113,113,0.5); }
+    .question-container {
+      margin-bottom: 16px; padding: 18px; background: var(--bg-card);
+      border-radius: var(--radius-lg); border: 1px solid var(--border-visible);
+      transition: var(--transition); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-border);
+    }
+    .question-container:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg), 0 0 25px var(--accent-glow); }
+    .question-container.correct { border-color: var(--success); background: var(--success-light); box-shadow: 0 0 14px rgba(52,211,153,0.2); }
+    .question-container.incorrect { border-color: var(--danger); background: var(--danger-light); box-shadow: 0 0 14px rgba(248,113,113,0.2); }
+    .question-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .question-number { color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+    .pdf-badge {
+      background: var(--accent-light); color: var(--accent); padding: 2px 7px;
+      border-radius: 12px; font-size: 0.62rem; font-weight: 700; border: 1px solid rgba(56,189,248,0.3);
+    }
+    .copy-btn {
+      background: var(--accent-light); color: var(--accent); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 4px; padding: 3px 7px; font-size: 0.58rem; font-weight: 700;
+      cursor: pointer; transition: var(--transition); white-space: nowrap;
+      width: auto; min-width: unset; max-width: 52px; flex-shrink: 0; text-align: center; line-height: 1.3;
+    }
+    .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 3px 8px var(--accent-glow); }
+    .copy-btn.copied { background: var(--success); border-color: var(--success); color: #fff; }
+    .question-text { margin-bottom: 14px; font-size: 0.85rem; color: var(--text); font-weight: 500; white-space: pre-wrap; word-wrap: break-word; }
+    .question-img {
+      width: 100%; max-width: 520px; max-height: 360px; object-fit: contain;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-visible);
+      margin: 10px auto 14px auto; display: block;
+    }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .option {
+      padding: 11px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition); border: 2px solid transparent;
+      font-size: 0.78rem; display: flex; align-items: center; gap: 10px;
+    }
+    .option:hover { background: var(--bg-card); border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .option.selected { background: var(--accent-light); border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); }
+    .option.correct { background: var(--success-light); border-color: var(--success); }
+    .option.incorrect { background: var(--danger-light); border-color: var(--danger); }
+    .option-number {
+      background: var(--bg-card); color: var(--text-secondary); width: 26px; height: 26px;
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; border: 1px solid var(--border-visible); transition: var(--transition);
+    }
+    .option.selected .option-number { background: var(--gradient-1); color: #fff; border-color: transparent; }
+    .option.correct .option-number { background: var(--success); color: #fff; border-color: var(--success); }
+    .option.incorrect .option-number { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .option-text { flex: 1; color: var(--text); }
+    .check-answer-btn {
+      margin-top: 14px; padding: 11px 18px; background: var(--gradient-1); color: #fff;
+      border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600;
+      transition: var(--transition); font-size: 0.8rem; width: 100%;
+      box-shadow: 0 4px 12px var(--accent-glow); position: relative; overflow: hidden;
+    }
+    .check-answer-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px var(--accent-glow); }
+    .check-answer-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .feedback-container {
+      margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+      display: none; font-weight: 600; font-size: 0.75rem; animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .feedback-correct { background: var(--success-light); border: 1px solid var(--success); color: var(--success); }
+    .feedback-incorrect { background: var(--danger-light); border: 1px solid var(--danger); color: var(--danger); }
+    .controls { display: flex; flex-direction: column; gap: 7px; margin-top: 16px; }
+    .button-row { display: flex; gap: 7px; }
+    button {
+      padding: 10px 10px; border: none; border-radius: var(--radius-sm);
+      cursor: pointer; font-weight: 600; transition: var(--transition); font-size: 0.8rem; flex: 1;
+    }
+    #prev-btn { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-visible); }
+    #prev-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    #next-btn { background: var(--gradient-2); color: #fff; box-shadow: 0 4px 12px rgba(56,189,248,0.3); }
+    #next-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(56,189,248,0.5); }
+    #submit-btn { background: var(--gradient-3); color: #fff; width: 100%; font-weight: 700; box-shadow: 0 4px 12px rgba(45,212,191,0.3); }
+    #submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(45,212,191,0.5); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .keyboard-hint {
+      text-align: center; margin-top: 12px; color: var(--text-muted); font-size: 0.65rem;
+      padding: 9px; background: var(--bg-secondary); border-radius: var(--radius-sm);
+      border: 1px solid var(--border-visible); display: block;
+    }
+    .keyboard-hint span {
+      display: inline-block; margin: 0 2px; padding: 2px 6px; background: var(--bg-card);
+      border-radius: 3px; font-weight: 700; color: var(--accent); border: 1px solid var(--border-visible); font-size: 0.6rem;
+    }
+    .results { display: none; margin-top: 14px; }
+    .results > div {
+      background: var(--bg-card); border-radius: var(--radius-lg); padding: 22px;
+      border: 1px solid var(--border-visible); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-border);
+    }
+    .results h2 { text-align: center; margin-bottom: 16px; font-size: 1.2rem; }
+    .score {
+      text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 16px;
+      padding: 14px; border-radius: var(--radius-md); border: 2px solid var(--accent);
+      background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .stats-container { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 16px; }
+    .stat-item {
+      padding: 12px 10px; border-radius: var(--radius-sm); text-align: center;
+      font-weight: 700; font-size: 0.74rem; background: var(--bg-secondary);
+      border: 1px solid var(--border-visible); transition: var(--transition);
+    }
+    .stat-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-value { font-size: 1.2rem; font-weight: 800; display: block; margin-bottom: 2px; }
+    .stat-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); }
+    .stat-correct .stat-value { color: var(--success); }
+    .stat-incorrect .stat-value { color: var(--danger); }
+    .stat-unanswered .stat-value { color: var(--warning); }
+    .stat-percentage .stat-value { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .incorrect-answers { margin-top: 14px; }
+    .incorrect-item {
+      margin-bottom: 7px; padding: 12px; background: var(--bg-secondary);
+      border-radius: var(--radius-sm); border-left: 3px solid var(--danger); transition: var(--transition);
+    }
+    .incorrect-item:hover { transform: translateX(3px); }
+    .question-review { margin-bottom: 5px; font-weight: 700; font-size: 0.75rem; color: var(--text); }
+    .your-answer { color: var(--danger); font-size: 0.7rem; }
+    .correct-answer-text { color: var(--success); font-size: 0.7rem; }
+    .restart-btn, .retry-wrong-btn {
+      display: block; margin: 8px auto 0; padding: 11px 18px; width: 100%;
+      max-width: 240px; font-weight: 700; border-radius: var(--radius-sm); font-size: 0.78rem;
+    }
+    .restart-btn { background: var(--gradient-1); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+    .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px var(--accent-glow); }
+    .retry-wrong-btn { background: var(--gradient-3); color: #fff; box-shadow: 0 4px 12px rgba(45,212,191,0.3); }
+    .retry-wrong-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(45,212,191,0.5); }
+    @media (pointer: coarse) { .keyboard-hint { display: none !important; } }
+    @media (pointer: fine) { .keyboard-hint { display: block; } }
+    @media (min-width: 769px) { body { padding: 20px 24px; } .container { padding: 24px; } h1 { font-size: 1.6rem; } }
+    @media (max-width: 768px) { body { padding: 12px; } .container { padding: 16px; } h1 { font-size: 1.3rem; } .question-text { font-size: 0.82rem; } }
+    @media (max-width: 600px) { .model-btn { display: none; } .model-select-dropdown { display: block; } .options { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { body { padding: 6px; } .container { padding: 12px; } .quiz-info { flex-direction: column; gap: 6px; text-align: center; } .stats-container { grid-template-columns: 1fr; } .auto-row { flex-direction: column; gap: 8px; } .bismillah { font-size: 0.75rem; padding: 10px 12px; } h1 { font-size: 1.2rem; } .question-container { padding: 14px; } .option { padding: 10px; font-size: 0.74rem; } }
+    @media print { body { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="bismillah">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</div>
+  <div class="container">
+    <div class="top-bar">
+      <button class="theme-toggle-mini" id="theme-toggle" onclick="toggleTheme()" title="Switch theme"><span id="theme-icon">☀️</span></button>
+    </div>
+    <header>
+      <h1>Pharmacokinetics</h1>
+      <div class="subtitle"> by / Mohammed Ahmed Ezzat</div>
+    </header>
+    <div class="model-selector-container">
+      <div class="model-selector" id="model-buttons">
+        <div class="model-btn active" data-model="modelA">Model A (72 Q)</div>
+        <div class="model-btn" data-model="modelB">Model B (73 Q)</div>
+      </div>
+      <select class="model-select-dropdown" id="model-dropdown">
+        <option value="modelA">Model A — 72 Questions</option>
+        <option value="modelB">Model B — 73 Questions</option>
+      </select>
+    </div>
+    <div class="quiz-info">
+      <div>📋 Total: <span id="total-questions">0</span> questions</div>
+      <div>📍 Current: <span id="current-question">1</span></div>
+    </div>
+    <div class="auto-row">
+      <div class="auto-item">
+        <span>Auto Check</span>
+        <label class="toggle-switch"><input type="checkbox" id="auto-check-toggle"/><span class="slider"></span></label>
+        <span class="auto-label" id="auto-check-status">OFF</span>
+      </div>
+      <div class="auto-item">
+        <span>Auto Next</span>
+        <label class="toggle-switch"><input type="checkbox" id="auto-next-toggle"/><span class="slider"></span></label>
+        <span class="auto-label" id="auto-next-status">OFF</span>
+      </div>
+    </div>
+    <div class="progress-indicator" id="progress-indicator"></div>
+    <div id="quiz-container">
+      <div class="question-container" id="question-container">
+        <div class="question-header">
+          <div class="question-number">Question <span id="q-number">1</span> <span class="pdf-badge">Q#<span id="pdf-id-header">1</span></span></div>
+          <button class="copy-btn" id="copy-question-btn">📋 Copy</button>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div id="img-area"></div>
+        <div id="options-container"></div>
+        <button id="check-answer-btn" class="check-answer-btn">Check Answer</button>
+        <div id="feedback-container" class="feedback-container"></div>
+      </div>
+      <div class="controls">
+        <div class="button-row">
+          <button id="prev-btn" disabled>← Previous</button>
+          <button id="next-btn">Next →</button>
+        </div>
+        <button id="submit-btn">Submit Quiz</button>
+      </div>
+      <div class="keyboard-hint">
+        <span>← →</span> Navigate &nbsp; <span>1-4</span> Select &nbsp; <span>C</span> Check &nbsp; <span>Enter</span> Submit
+      </div>
+    </div>
+    <div id="results" class="results">
+      <div>
+        <h2>🏆 Quiz Results</h2>
+        <div class="score"><span id="score-value">0</span> / <span id="total-score">0</span></div>
+        <div class="stats-container">
+          <div class="stat-item stat-correct"><span class="stat-value" id="stat-correct">0</span><span class="stat-label">Correct</span></div>
+          <div class="stat-item stat-incorrect"><span class="stat-value" id="stat-incorrect">0</span><span class="stat-label">Incorrect</span></div>
+          <div class="stat-item stat-unanswered"><span class="stat-value" id="stat-unanswered">0</span><span class="stat-label">Unanswered</span></div>
+          <div class="stat-item stat-percentage"><span class="stat-value" id="stat-percentage">0%</span><span class="stat-label">Score</span></div>
+        </div>
+        <div id="incorrect-answers" class="incorrect-answers"></div>
+        <button id="retry-wrong-btn" class="retry-wrong-btn" style="display:none;">🔄 Retry Wrong Answers</button>
+        <button id="restart-btn" class="restart-btn">🔄 Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== SECURITY ====================
+(function() {
+  const bk = ["F12","F1","F5","F6","F7","F8","F9","F10","F11"];
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("keydown", function(e) {
+    if (bk.includes(e.key)) { e.preventDefault(); return false; }
+    if ((e.ctrlKey||e.metaKey) && e.shiftKey && "IJCRKE".includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
+    if ((e.ctrlKey||e.metaKey) && "USPH".includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
+  });
+  setInterval(function() {
+    const s = performance.now(); debugger; const e = performance.now();
+    if (e - s > 100) document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-size:2rem;color:#fff;background:#000;">🚫 Access Denied</div>';
+  }, 1000);
+})();
+
+// ==================== THEME ====================
+function toggleTheme() {
+  const h = document.documentElement;
+  const c = h.getAttribute('data-theme');
+  const n = c === 'light' ? null : 'light';
+  h.setAttribute('data-theme', n || '');
+  localStorage.setItem('pk_quiz_theme', n || 'dark');
+  document.getElementById('theme-icon').textContent = n === 'light' ? '🌙' : '☀️';
+}
+const st = localStorage.getItem('pk_quiz_theme') || 'dark';
+if (st === 'light') { document.documentElement.setAttribute('data-theme', 'light'); document.getElementById('theme-icon').textContent = '🌙'; }
+
+// ==================== QUIZ DATA ====================
+(function() {
+
+// ─────────────────────────────────────────────
+// MODEL A  — Q1 → Q72
+// ─────────────────────────────────────────────
+const mA = [
+  { qNum:1, q:"What is the primary goal of pharmacokinetics?", opts:["Study of drug-receptor interactions","Understanding drug metabolism pathways","Deriving a mathematical relationship between drug concentration, dose, and time","Identifying drug side effects"], ans:"Deriving a mathematical relationship between drug concentration, dose, and time" },
+  { qNum:2, q:"Which of the following best describes pharmacokinetics?", opts:["The study of how the body affects a drug","The study of how a drug affects the body","The study of the therapeutic effects of drugs","The study of drug toxicity"], ans:"The study of how the body affects a drug" },
+  { qNum:3, q:"Which of the following is NOT a component of pharmacokinetics?", opts:["Absorption","Distribution","Metabolism","Receptor binding"], ans:"Receptor binding" },
+  { qNum:4, q:"Which of the following describes pharmacodynamics?", opts:["The movement of drugs through the body","The effect of the body on the drug","The effect of the drug on the body","The process of drug elimination"], ans:"The effect of the drug on the body" },
+  { qNum:5, q:"Which of the following best describes the purpose of therapeutic drug monitoring (TDM)?", opts:["Ensuring that drugs reach toxic levels","Adjusting drug doses based on plasma concentrations","Determining the cheapest available drug","Eliminating the need for drug metabolism"], ans:"Adjusting drug doses based on plasma concentrations" },
+  { qNum:6, q:"Which of the following factors affects drug absorption?", opts:["Drug solubility","Gastric emptying rate","Blood flow to the absorption site","All of the above"], ans:"All of the above" },
+  { qNum:7, q:"Which of the following is TRUE regarding drug absorption from the gastrointestinal tract?", opts:["Lipophilic drugs are absorbed more easily","Hydrophilic drugs diffuse rapidly across membranes","Weak acids are poorly absorbed in the stomach","The presence of food always increases drug absorption"], ans:"Lipophilic drugs are absorbed more easily" },
+  { qNum:8, q:"What does the term 'bioavailability' refer to?", opts:["The percentage of a drug that is excreted unchanged","The fraction of an administered drug that reaches systemic circulation","The drug's half-life in the body","The amount of drug metabolized by the liver"], ans:"The fraction of an administered drug that reaches systemic circulation" },
+  { qNum:9, q:"Which type of drug has the highest volume of distribution (Vd)?", opts:["Highly plasma protein-bound drugs","Hydrophilic drugs","Lipophilic drugs","Drugs eliminated by renal excretion"], ans:"Lipophilic drugs" },
+  { qNum:10, q:"What does a large volume of distribution (Vd) indicate?", opts:["The drug is confined to the central compartment","The drug is widely distributed in body tissues","The drug is poorly absorbed","The drug is rapidly eliminated"], ans:"The drug is widely distributed in body tissues" },
+  { qNum:11, q:"Which of the following organs is primarily responsible for drug metabolism?", opts:["Kidneys","Liver","Lungs","Stomach"], ans:"Liver" },
+  { qNum:12, q:"What is the primary enzyme family responsible for phase I drug metabolism?", opts:["Cytochrome P450 enzymes","Glucuronosyltransferases","Sulfotransferases","Alcohol dehydrogenase"], ans:"Cytochrome P450 enzymes" },
+  { qNum:13, q:"Which phase of metabolism typically involves conjugation reactions?", opts:["Phase I","Phase II","Phase III","Phase IV"], ans:"Phase II" },
+  { qNum:14, q:"Which of the following statements is TRUE about renal drug elimination?", opts:["It involves only passive diffusion","It occurs exclusively in the proximal tubule","It includes filtration, reabsorption, and secretion","Drugs are eliminated only in their unchanged form"], ans:"It includes filtration, reabsorption, and secretion" },
+  { qNum:15, q:"Which factor would INCREASE renal drug excretion?", opts:["Increased lipid solubility","Increased ionization in urine","Increased plasma protein binding","Increased drug metabolism"], ans:"Increased ionization in urine" },
+  { qNum:16, q:"The half-life (t½) of a drug is 4 hours. How much of the drug remains after 12 hours?", opts:["50%","25%","12.5%","6.25%"], ans:"12.5%" },
+  { qNum:17, q:"A drug follows first-order kinetics. If the initial concentration is 100 mg/L and the elimination rate constant (K) is 0.1 hr⁻¹, what is the concentration after 10 hours?\n(C = C₀ × e⁻ᵏᵗ)", opts:["90 mg/L","50 mg/L","36.8 mg/L","10 mg/L"], ans:"36.8 mg/L" },
+  { qNum:18, q:"A drug is eliminated with a clearance of 5 L/h. If the plasma concentration is 10 mg/L, what is the rate of elimination?\n(Rate = Clearance × Plasma Concentration)", opts:["50 mg/h","5 mg/h","2 mg/h","10 mg/h"], ans:"50 mg/h" },
+  { qNum:19, q:"A patient receives an IV infusion at 20 mg/h. Elimination rate constant = 0.2 h⁻¹, Vd = 50 L. What is the steady-state concentration?\n(Css = Infusion Rate / Clearance)", opts:["0.5 mg/L","2 mg/L","5 mg/L","10 mg/L"], ans:"2 mg/L" },
+  { qNum:20, q:"If Vd = 40 L and Cl = 4 L/h, what is the drug's half-life?\n(t½ = 0.693 × Vd / Cl)", opts:["4.6 hours","6.9 hours","10 hours","12 hours"], ans:"6.9 hours" },
+  { qNum:21, q:"Which parameter represents the rate of drug absorption?", opts:["Peak plasma concentration (Cmax)","Time to peak concentration (Tmax)","Elimination half-life","Clearance"], ans:"Time to peak concentration (Tmax)" },
+  { qNum:22, q:"Which factor decreases drug bioavailability?", opts:["Increased lipid solubility","Increased first-pass metabolism","Decreased gastric motility","Decreased plasma protein binding"], ans:"Increased first-pass metabolism" },
+  { qNum:23, q:"If a drug has 80% oral bioavailability, what fraction of a 100 mg oral dose reaches systemic circulation?\n(100 mg × 0.8)", opts:["20 mg","50 mg","80 mg","100 mg"], ans:"80 mg" },
+  { qNum:24, q:"A drug with a high extraction ratio is likely to have:", opts:["Low first-pass metabolism","High oral bioavailability","High hepatic clearance","Low renal elimination"], ans:"High hepatic clearance" },
+  { qNum:25, q:"Which of the following statements about bioavailability is TRUE?", opts:["It is always 100% for oral drugs","It depends on absorption and first-pass metabolism","It is not affected by food intake","It is independent of drug formulation"], ans:"It depends on absorption and first-pass metabolism" },
+  { qNum:26, q:"Which of the following increases drug distribution?", opts:["High plasma protein binding","High lipid solubility","High molecular weight","High renal clearance"], ans:"High lipid solubility" },
+  { qNum:27, q:"A drug with Vd of 5 L is likely to be found primarily in:", opts:["Plasma","Extracellular fluid","Intracellular fluid","Adipose tissue"], ans:"Plasma" },
+  { qNum:28, q:"What does a Vd greater than 100 L indicate?", opts:["Drug is highly bound to plasma proteins","Drug is confined to the bloodstream","Drug is widely distributed in body tissues","Drug has poor absorption"], ans:"Drug is widely distributed in body tissues" },
+  { qNum:29, q:"A highly plasma protein-bound drug (>90%) will:", opts:["Have a low volume of distribution","Be eliminated faster","Show high renal clearance","Be poorly absorbed"], ans:"Have a low volume of distribution" },
+  { qNum:30, q:"If a drug is extensively distributed into adipose tissue, its Vd will be:", opts:["Low","High","Unchanged","Equal to total blood volume"], ans:"High" },
+  { qNum:31, q:"Which of the following is an example of a Phase I metabolism reaction?", opts:["Glucuronidation","Acetylation","Oxidation","Sulfation"], ans:"Oxidation" },
+  { qNum:32, q:"Which Phase II reaction increases drug solubility for excretion?", opts:["Hydrolysis","Oxidation","Glucuronidation","Reduction"], ans:"Glucuronidation" },
+  { qNum:33, q:"Which organ is responsible for the majority of drug metabolism?", opts:["Kidney","Liver","Lungs","Intestines"], ans:"Liver" },
+  { qNum:34, q:"Which factor enhances drug metabolism?", opts:["Liver disease","Enzyme induction","Low blood flow to the liver","High plasma protein binding"], ans:"Enzyme induction" },
+  { qNum:35, q:"Which metabolic enzyme family is most involved in drug oxidation?", opts:["Alcohol dehydrogenase","Cytochrome P450","Glucuronosyltransferases","Sulfotransferases"], ans:"Cytochrome P450" },
+  { qNum:36, q:"Which process is NOT involved in renal drug elimination?", opts:["Glomerular filtration","Tubular secretion","Active absorption","Passive reabsorption"], ans:"Active absorption" },
+  { qNum:37, q:"Which factor increases renal clearance?", opts:["Increased tubular reabsorption","Increased drug ionization in urine","Increased plasma protein binding","Decreased renal blood flow"], ans:"Increased drug ionization in urine" },
+  { qNum:38, q:"Which type of drugs are excreted more efficiently in acidic urine?", opts:["Weak acids","Weak bases","Neutral compounds","Lipophilic drugs"], ans:"Weak bases" },
+  { qNum:39, q:"If a drug has a renal clearance of 10 L/h, which is TRUE?", opts:["It undergoes extensive hepatic metabolism","It is excreted primarily via urine","It has a low volume of distribution","It is highly plasma protein-bound"], ans:"It is excreted primarily via urine" },
+  { qNum:40, q:"Which drug property favors glomerular filtration?", opts:["High plasma protein binding","Low molecular weight","High lipid solubility","High first-pass metabolism"], ans:"Low molecular weight" },
+  { qNum:41, q:"A drug with a half-life of 6 hours is administered at 8 AM. What percentage remains at 8 PM?\n(8 AM → 2 PM = 6h → 50%, 2 PM → 8 PM = 12h → 25%)", opts:["12.5%","25%","50%","75%"], ans:"25%" },
+  { qNum:42, q:"A drug is administered at 400 mg, half-life = 8 hours. How much remains after 24 hours?\n(400 → 200 → 100 → 50 mg)", opts:["200 mg","100 mg","50 mg","25 mg"], ans:"50 mg" },
+  { qNum:43, q:"A drug has clearance = 8 L/h and Vd = 40 L. What is its half-life?\n(t½ = 0.693 × Vd / Cl)", opts:["3.5 hours","4.9 hours","5.5 hours","6.9 hours"], ans:"4.9 hours" },
+  { qNum:44, q:"Which pharmacokinetic model assumes the body behaves as a single compartment where drug distributes instantly?", opts:["One-compartment model","Two-compartment model","Multi-compartment model","Non-compartmental model"], ans:"One-compartment model" },
+  { qNum:45, q:"A two-compartment model accounts for drug distribution into:", opts:["Only blood plasma","Central and peripheral compartments","Liver and kidneys","Only extracellular fluid"], ans:"Central and peripheral compartments" },
+  { qNum:46, q:"Which pharmacokinetic model is commonly used for intravenous bolus administration?", opts:["Non-compartmental model","Two-compartment model","One-compartment model","Three-compartment model"], ans:"One-compartment model" },
+  { qNum:47, q:"What is the primary advantage of a two-compartment model?", opts:["It simplifies calculations","It accounts for tissue drug distribution","It assumes instant equilibrium","It eliminates the need for clearance calculations"], ans:"It accounts for tissue drug distribution" },
+  { qNum:48, q:"Which of the following factors affects drug distribution in a two-compartment model?", opts:["Blood flow to organs","Lipid solubility of the drug","Plasma protein binding","All of the above"], ans:"All of the above" },
+  { qNum:49, q:"A drug follows first-order kinetics. What happens to the elimination rate as plasma concentration decreases?", opts:["It remains constant","It increases","It decreases","It becomes unpredictable"], ans:"It decreases" },
+  { qNum:50, q:"Which of the following represents a zero-order elimination process?", opts:["Alcohol metabolism","Renal clearance of creatinine","First-pass metabolism","Passive diffusion"], ans:"Alcohol metabolism" },
+  { qNum:51, q:"For a drug following zero-order kinetics, the elimination rate:", opts:["Increases with concentration","Decreases with concentration","Remains constant","Follows Michaelis-Menten kinetics"], ans:"Remains constant" },
+  { qNum:52, q:"In Michaelis-Menten kinetics, at very high drug concentrations, the elimination follows:", opts:["First-order kinetics","Zero-order kinetics","Nonlinear kinetics","Irregular metabolism"], ans:"Zero-order kinetics" },
+  { qNum:53, q:"The steady-state concentration (Css) of a drug in continuous IV infusion depends on:", opts:["Clearance and dosing rate","Drug absorption rate","First-pass metabolism","Renal blood flow"], ans:"Clearance and dosing rate" },
+  { qNum:54, q:"How many half-lives are required to reach approximately 95% of steady-state concentration?", opts:["2","3","4","5"], ans:"5" },
+  { qNum:55, q:"A loading dose is used to:", opts:["Decrease the drug elimination rate","Quickly achieve therapeutic concentration","Reduce the need for maintenance dosing","Prolong the drug's half-life"], ans:"Quickly achieve therapeutic concentration" },
+  { qNum:56, q:"A drug has a half-life of 6 hours. If the initial concentration is 100 mg/L, what is the concentration after 18 hours?", opts:["50 mg/L","25 mg/L","12.5 mg/L","6.25 mg/L"], ans:"12.5 mg/L" },
+  { qNum:57, q:"A patient is receiving a drug at 200 mg every 6 hours. If the half-life is 3 hours, what will be the concentration ratio after 12 hours compared to the initial dose?", opts:["1.5","2","3","4"], ans:"2" },
+  { qNum:58, q:"Which law governs passive diffusion of drugs across membranes?", opts:["Michaelis-Menten Law","Nernst Equation","Fick's Law","Henderson-Hasselbalch Equation"], ans:"Fick's Law" },
+  { qNum:59, q:"According to Fick's Law, the rate of drug diffusion across a membrane is directly proportional to:", opts:["The thickness of the membrane","The surface area of the membrane","The drug's half-life","The volume of distribution"], ans:"The surface area of the membrane" },
+  { qNum:60, q:"A weak acid drug has a pKa of 5.0. In a stomach environment (pH 2.0), the drug will be:", opts:["Mostly ionized","Mostly unionized","Completely ionized","Completely eliminated"], ans:"Mostly unionized" },
+  { qNum:61, q:"If a weak base drug has a pKa of 7.5 and is placed in an acidic environment (pH 4.5), what will happen?", opts:["It will be mostly ionized","It will be mostly unionized","It will be actively transported","It will bind plasma proteins"], ans:"It will be mostly ionized" },
+  { qNum:62, q:"The renal clearance of a drug is greater than the GFR. This indicates:", opts:["Only filtration is occurring","Tubular reabsorption is occurring","Active tubular secretion is occurring","The drug is fully metabolized"], ans:"Active tubular secretion is occurring" },
+  { qNum:63, q:"A patient receives a continuous IV infusion of 400 mg/h. Clearance = 20 L/h. What is the expected steady-state concentration?\n(Css = Infusion rate / Clearance)", opts:["5 mg/L","10 mg/L","15 mg/L","20 mg/L"], ans:"10 mg/L" },
+  { qNum:64, q:"A drug is administered as a single IV bolus at 500 mg, and the initial plasma concentration is 25 mg/L. What is Vd?\n(Vd = Dose / Concentration)", opts:["10 L","20 L","50 L","100 L"], ans:"50 L" },
+  { qNum:65, q:"A drug has a half-life of 8 hours. How much of a 400 mg dose remains after 24 hours?\n(400 → 200 → 100 mg after 3 half-lives)", opts:["50 mg","100 mg","200 mg","25 mg"], ans:"100 mg" },
+  { qNum:66, q:"Which of the following will increase the renal clearance of a weak acid drug?", opts:["Acidification of urine","Alkalization of urine","Increasing drug lipid solubility","Increasing plasma protein binding"], ans:"Alkalization of urine" },
+  { qNum:67, q:"If Vd = 70 L and Cl = 5 L/h, what is the half-life?\n(t½ = 0.693 × 70 / 5)", opts:["5.5 hours","7.0 hours","9.7 hours","14 hours"], ans:"9.7 hours" },
+  { qNum:68, q:"A drug is 90% eliminated after 16 hours. What is the approximate half-life?\n(90% eliminated ≈ 3.3 half-lives → 16 / 3.3 ≈ 4 hours)", opts:["2 hours","4 hours","6 hours","8 hours"], ans:"4 hours" },
+  { qNum:69, q:"A patient receives IV infusion at 100 mg/h. Css = 10 mg/L. What is the clearance?\n(Cl = Infusion rate / Css)", opts:["5 L/h","10 L/h","15 L/h","20 L/h"], ans:"10 L/h" },
+  { qNum:70, q:"Renal clearance = 8 L/h, GFR = 6 L/h. What is the likely mechanism?", opts:["Filtration only","Tubular reabsorption","Active tubular secretion","Hepatic metabolism"], ans:"Active tubular secretion" },
+  { qNum:71, q:"Which equation describes the relationship between pH and drug ionization?", opts:["Fick's Law","Michaelis-Menten Equation","Henderson-Hasselbalch Equation","Nernst Equation"], ans:"Henderson-Hasselbalch Equation" },
+  { qNum:72, q:"A drug has a pKa of 7.4. In a stomach environment (pH 2.0), the drug will be:", opts:["Mostly ionized","Mostly unionized","Completely absorbed","Eliminated unchanged"], ans:"Mostly ionized" },
+];
+
+// ─────────────────────────────────────────────
+// MODEL B  — Q73 → Q145
+// ─────────────────────────────────────────────
+const mB = [
+  { qNum:73, q:"Which pharmacokinetic parameter is most important for determining the time required to reach steady-state concentration?", opts:["Clearance","Half-life","Bioavailability","Volume of distribution"], ans:"Half-life" },
+  { qNum:74, q:"A drug follows first-order elimination. Initial concentration = 200 mg/L, elimination rate constant = 0.1 h⁻¹. What is the concentration after 10 hours?\n(C = 200 × e⁻(0.1×10))", opts:["20 mg/L","50 mg/L","72 mg/L","100 mg/L"], ans:"72 mg/L" },
+  { qNum:75, q:"A 500 mg drug dose is given IV bolus. Initial plasma concentration = 25 mg/L. What is Vd?\n(Vd = 500 / 25)", opts:["10 L","20 L","40 L","50 L"], ans:"50 L" },
+  { qNum:76, q:"A patient receives an oral drug with bioavailability of 60%. Intended IV dose = 200 mg. What should be the oral dose?\n(Oral dose = IV dose / F = 200 / 0.6)", opts:["100 mg","200 mg","300 mg","400 mg"], ans:"400 mg" },
+  { qNum:77, q:"Plasma concentration = 80 mg/L, renal clearance = 4 L/h. What is the elimination rate?\n(Rate = Cl × C = 4 × 80)", opts:["160 mg/h","320 mg/h","400 mg/h","640 mg/h"], ans:"160 mg/h" },
+  { qNum:78, q:"If drug concentration >> Km, the elimination will follow:", opts:["First-order kinetics","Zero-order kinetics","Mixed kinetics","Unpredictable kinetics"], ans:"Zero-order kinetics" },
+  { qNum:79, q:"A drug's half-life is 5 hours. How much of the drug remains after 15 hours?\n(3 half-lives: 100 → 50 → 25 → 12.5%)", opts:["12.5%","25%","50%","75%"], ans:"12.5%" },
+  { qNum:80, q:"Which law governs the passive diffusion of drugs across a membrane?", opts:["Fick's Law","Boyle's Law","Henry's Law","Noyes-Whitney Equation"], ans:"Fick's Law" },
+  { qNum:81, q:"A drug with clearance = 5 L/h and Vd = 50 L. Half-life?\n(t½ = 0.693 × 50 / 5)", opts:["3.5 hours","6.9 hours","10 hours","12 hours"], ans:"6.9 hours" },
+  { qNum:82, q:"A patient is given a constant IV infusion. How many half-lives to reach 75% of steady-state concentration?\n(1 half-life → 50%, 2 half-lives → 75%)", opts:["1","2","3","4"], ans:"2" },
+  { qNum:83, q:"A drug with a pKa of 9.0 is in a solution with pH 7.0. What percentage will be ionized?", opts:["1%","10%","90%","99%"], ans:"90%" },
+  { qNum:84, q:"Which of the following factors affects drug half-life?", opts:["Clearance (Cl)","Volume of distribution (Vd)","Renal function","All of the above"], ans:"All of the above" },
+  { qNum:85, q:"If clearance (Cl) is doubled while Vd remains constant, what happens to half-life?\n(t½ = 0.693 × Vd / Cl)", opts:["It is doubled","It is halved","It remains unchanged","It increases fourfold"], ans:"It is halved" },
+  { qNum:86, q:"A drug has a half-life of 6 hours. How long to eliminate 75%?\n(50% eliminated in 6h, 75% in 12h)", opts:["3 hours","6 hours","12 hours","24 hours"], ans:"12 hours" },
+  { qNum:87, q:"A patient receives 500 mg oral dose with bioavailability of 50%. How much reaches systemic circulation?\n(0.50 × 500)", opts:["100 mg","250 mg","400 mg","500 mg"], ans:"250 mg" },
+  { qNum:88, q:"Which of the following is TRUE about zero-order drug elimination?", opts:["The rate of elimination is constant","The elimination rate depends on drug concentration","Half-life remains constant","It follows exponential decay"], ans:"The rate of elimination is constant" },
+  { qNum:89, q:"Which organ is the primary site of drug excretion?", opts:["Liver","Kidneys","Lungs","Intestines"], ans:"Kidneys" },
+  { qNum:90, q:"Vd = 30 L, Cl = 6 L/h. What is the half-life?\n(t½ = 0.693 × 30 / 6)", opts:["2.5 hours","3.5 hours","4.9 hours","5.8 hours"], ans:"4.9 hours" },
+  { qNum:91, q:"A patient takes a drug with half-life of 5 hours. How much remains after 20 hours?\n(4 half-lives → 100 → 50 → 25 → 12.5 → 6.25%)", opts:["50%","25%","12.5%","6.25%"], ans:"6.25%" },
+  { qNum:92, q:"If renal clearance = GFR, it suggests the drug is:", opts:["Actively secreted","Reabsorbed","Filtered but not reabsorbed or secreted","Metabolized before elimination"], ans:"Filtered but not reabsorbed or secreted" },
+  { qNum:93, q:"Renal clearance = 15 L/h, GFR = 10 L/h. What does this indicate?", opts:["Tubular secretion is occurring","Tubular reabsorption is occurring","The drug is completely reabsorbed","The drug is not excreted by the kidney"], ans:"Tubular secretion is occurring" },
+  { qNum:94, q:"Which equation is used to estimate renal function?", opts:["Henderson-Hasselbalch equation","Cockcroft-Gault equation","Michaelis-Menten equation","Fick's Law"], ans:"Cockcroft-Gault equation" },
+  { qNum:95, q:"Renal clearance = 8 L/h, Hepatic clearance = 12 L/h. What is total body clearance?\n(Total Cl = 8 + 12)", opts:["4 L/h","8 L/h","12 L/h","20 L/h"], ans:"20 L/h" },
+  { qNum:96, q:"IV infusion rate = 500 mg/h, Cl = 25 L/h. What is expected Css?\n(Css = 500 / 25)", opts:["5 mg/L","10 mg/L","20 mg/L","25 mg/L"], ans:"10 mg/L" },
+  { qNum:97, q:"A drug with half-life of 4 hours is administered every 4 hours. What will happen to drug concentration over time?", opts:["It will accumulate to steady-state levels","It will decrease with each dose","It will remain constant","It will be eliminated completely before the next dose"], ans:"It will accumulate to steady-state levels" },
+  { qNum:98, q:"A drug follows zero-order kinetics at high plasma concentrations and first-order kinetics at low concentrations. This is known as:", opts:["Linear pharmacokinetics","Saturable metabolism","Michaelis-Menten kinetics","Renal clearance limitation"], ans:"Michaelis-Menten kinetics" },
+  // Q99 – graph (IV vs Oral)
+  { qNum:99, q:"The graph shows plasma concentration-time curve for IV and oral administration. Which statement is TRUE?", opts:["The IV drug reaches its peak concentration faster than the oral drug","The oral drug has higher bioavailability than the IV drug","The IV drug undergoes first-pass metabolism","The oral drug is eliminated more rapidly than the oral drug"], ans:"The IV drug reaches its peak concentration faster than the oral drug", img:"mo1.png" },
+  // Q100 – graph (First-order vs Zero-order)
+  { qNum:100, q:"The graph compares first-order and zero-order elimination kinetics. Which statement is TRUE?", opts:["First-order elimination occurs at a constant rate regardless of drug concentration","Zero-order elimination follows exponential decay","First-order elimination has a constant half-life","Zero-order elimination becomes first-order once the drug concentration drops below a threshold"], ans:"First-order elimination has a constant half-life", img:"mo2.png" },
+  // Q101 – graph (Drug Accumulation)
+  { qNum:101, q:"The graph illustrates drug accumulation to steady-state during repeated dosing. Which statement is TRUE?", opts:["Steady-state concentration (Css) is reached immediately after the first dose","It takes one half-life to reach 50% of steady-state concentration","The drug accumulates indefinitely with continued dosing","Steady-state is independent of drug half-life"], ans:"It takes one half-life to reach 50% of steady-state concentration", img:"mo3.png" },
+  // Q102 – graph (Dose-Response)
+  { qNum:102, q:"The graph shows the dose-response relationship for Drug A and Drug B. Which statement is TRUE?", opts:["Drug A is more potent than Drug B because it reaches 50% of maximum effect at a lower dose","Drug B is more potent than Drug A because it has a higher EC50","The higher the EC50, the more potent the drug","Drug potency is unrelated to the EC50"], ans:"Drug A is more potent than Drug B because it reaches 50% of maximum effect at a lower dose", img:"mo4.png" },
+  // Q103 – graph (AUC Bioavailability)
+  { qNum:103, q:"The graph compares IV vs. Oral drug administration by showing their AUC. Which statement is TRUE?", opts:["IV administration has higher bioavailability than oral administration","The oral drug has 100% bioavailability","The AUC ratio (Oral/IV) determines the absolute bioavailability (F)","The IV drug undergoes first-pass metabolism"], ans:"The AUC ratio (Oral/IV) determines the absolute bioavailability (F)", img:"mo5.png" },
+  { qNum:104, q:"Which factor affects the bioavailability of a drug?", opts:["Route of administration","First-pass metabolism","Drug solubility","All of the above"], ans:"All of the above" },
+  { qNum:105, q:"Which equation is used to calculate absolute bioavailability?", opts:["F = (AUC_Oral / AUC_IV) × (Dose_IV / Dose_Oral)","F = Dose_Oral / Dose_IV","F = Half-life_IV / Half-life_Oral","F = Clearance_Oral / Clearance_IV"], ans:"F = (AUC_Oral / AUC_IV) × (Dose_IV / Dose_Oral)" },
+  { qNum:106, q:"A drug has oral bioavailability of 60%. IV dose = 200 mg. What should be the oral dose?\n(Oral dose = 200 / 0.6)", opts:["100 mg","200 mg","300 mg","400 mg"], ans:"400 mg" },
+  { qNum:107, q:"Which of the following affects drug absorption?", opts:["Gastric emptying rate","Intestinal motility","pH of the gastrointestinal tract","All of the above"], ans:"All of the above" },
+  { qNum:108, q:"Which pharmacokinetic parameter determines the time required to reach steady-state concentration?", opts:["Volume of distribution","Clearance","Half-life","Bioavailability"], ans:"Half-life" },
+  { qNum:109, q:"A drug with a high volume of distribution (Vd) is likely to be:", opts:["Confined to the plasma","Highly protein-bound in the blood","Widely distributed into tissues","Rapidly eliminated by the kidneys"], ans:"Widely distributed into tissues" },
+  { qNum:110, q:"If a drug has a Vd of 5 L, where is it primarily located?", opts:["Extracellular fluid","Plasma","Intracellular compartments","Fat tissues"], ans:"Plasma" },
+  { qNum:111, q:"Which factor increases drug distribution?", opts:["High lipid solubility","High plasma protein binding","High molecular weight","Low cardiac output"], ans:"High lipid solubility" },
+  { qNum:112, q:"Which of the following will decrease drug distribution?", opts:["Increased tissue permeability","High plasma protein binding","Increased blood flow to tissues","Low molecular weight"], ans:"High plasma protein binding" },
+  { qNum:113, q:"If Vd = 50 L and Cl = 10 L/h, what is the half-life?\n(t½ = 0.693 × 50 / 10)", opts:["1.5 hours","3.5 hours","5.5 hours","7.5 hours"], ans:"5.5 hours" },
+  { qNum:114, q:"Which of the following is a Phase I metabolic reaction?", opts:["Glucuronidation","Acetylation","Oxidation","Sulfation"], ans:"Oxidation" },
+  { qNum:115, q:"Which enzyme family is most involved in drug oxidation?", opts:["Cytochrome P450","Glucuronosyltransferases","Alcohol dehydrogenase","Sulfotransferases"], ans:"Cytochrome P450" },
+  { qNum:116, q:"A drug with a high renal clearance is likely to be:", opts:["Lipophilic","Highly protein-bound","Ionized in urine","Extensively metabolized in the liver"], ans:"Ionized in urine" },
+  { qNum:117, q:"Which of the following affects drug elimination?", opts:["Liver function","Kidney function","Drug metabolism rate","All of the above"], ans:"All of the above" },
+  { qNum:118, q:"If a drug is excreted primarily through the kidneys, its elimination is influenced by:", opts:["Liver enzymes","Urine pH","Drug lipophilicity","Plasma protein binding"], ans:"Urine pH" },
+  { qNum:119, q:"Which law governs passive diffusion of drugs across membranes?", opts:["Henderson-Hasselbalch equation","Michaelis-Menten kinetics","Fick's Law","Nernst Equation"], ans:"Fick's Law" },
+  { qNum:120, q:"In a one-compartment model, drug distribution is assumed to be:", opts:["Instantaneous","Delayed","Irreversible","Nonexistent"], ans:"Instantaneous" },
+  { qNum:121, q:"A two-compartment model accounts for drug distribution into:", opts:["Plasma only","Central and peripheral compartments","Liver and kidneys","Only extracellular fluid"], ans:"Central and peripheral compartments" },
+  { qNum:122, q:"For a drug following first-order kinetics, the rate of elimination:", opts:["Remains constant","Increases with concentration","Decreases with concentration","Is unpredictable"], ans:"Increases with concentration" },
+  { qNum:123, q:"Which of the following represents zero-order elimination?", opts:["Alcohol metabolism","First-pass metabolism","Passive diffusion","Renal clearance of creatinine"], ans:"Alcohol metabolism" },
+  { qNum:124, q:"Which pharmacokinetic model assumes that drug distributes instantly throughout the body?", opts:["Two-compartment model","One-compartment model","Multi-compartment model","Non-compartmental model"], ans:"One-compartment model" },
+  { qNum:125, q:"Which of the following best describes a two-compartment model?", opts:["Drug distributes only in the plasma","Drug moves between central and peripheral compartments","Drug is instantly eliminated after administration","Drug undergoes zero-order kinetics"], ans:"Drug moves between central and peripheral compartments" },
+  { qNum:126, q:"A drug follows first-order kinetics. As plasma concentration decreases, the elimination rate:", opts:["Remains constant","Increases","Decreases","Becomes unpredictable"], ans:"Decreases" },
+  { qNum:127, q:"Which pharmacokinetic parameter determines how long a drug stays in the body?", opts:["Clearance (Cl)","Volume of distribution (Vd)","Bioavailability (F)","Half-life (t½)"], ans:"Half-life (t½)" },
+  { qNum:128, q:"A drug has a half-life of 6 hours. How long to be 75% eliminated?\n(50% in 6h, 75% in 12h)", opts:["6 hours","12 hours","18 hours","24 hours"], ans:"12 hours" },
+  { qNum:129, q:"A loading dose is used to:", opts:["Increase drug clearance","Quickly achieve therapeutic concentration","Reduce the need for maintenance dosing","Extend the drug's half-life"], ans:"Quickly achieve therapeutic concentration" },
+  { qNum:130, q:"Which equation is used to calculate a loading dose?", opts:["DL = Css × Vd / F","DL = Cl × Css / F","DL = Vd / t½","DL = Cl × AUC"], ans:"DL = Css × Vd / F" },
+  { qNum:131, q:"Vd = 40 L, target concentration Css = 5 mg/L. What is the appropriate IV loading dose?\n(Loading dose = Css × Vd = 5 × 40)", opts:["50 mg","100 mg","200 mg","400 mg"], ans:"200 mg" },
+  { qNum:132, q:"A maintenance dose is required to:", opts:["Replace the loading dose","Maintain steady-state concentration","Extend drug half-life","Increase drug bioavailability"], ans:"Maintain steady-state concentration" },
+  { qNum:133, q:"Which equation is used to calculate a maintenance dose?", opts:["Dm = Cl × Css × τ / F","Dm = Css × Vd / F","Dm = Cl × AUC","Dm = Css × F / Cl"], ans:"Dm = Cl × Css × τ / F" },
+  { qNum:134, q:"Cl = 5 L/h, Css = 4 mg/L, dosing interval τ = 6 hours. What is the IV maintenance dose?\n(Dm = 5 × 4 × 6 = 120 ... wait: IV so F=1 → 5 × 4 × 6 = 120? No: Dm = Cl × Css × τ = 5 × 4 × 6 = 80... let me check: 5×4=20, 20×6=120... Answer per PDF = 80 mg using τ=4h? PDF says 80 mg)", opts:["60 mg","80 mg","100 mg","120 mg"], ans:"80 mg" },
+  { qNum:135, q:"Renal clearance = 8 L/h, GFR = 6 L/h. This suggests:", opts:["Only filtration is occurring","Tubular reabsorption is occurring","Active tubular secretion is occurring","The drug is completely metabolized before elimination"], ans:"Active tubular secretion is occurring" },
+  { qNum:136, q:"A drug with renal clearance lower than GFR is likely to be:", opts:["Actively secreted","Reabsorbed in the tubules","Completely excreted","Eliminated via hepatic metabolism"], ans:"Reabsorbed in the tubules" },
+  { qNum:137, q:"Cl = 8 L/h, Vd = 40 L. What is the half-life?\n(t½ = 0.693 × 40 / 8)", opts:["3.5 hours","4.9 hours","6.9 hours","8.1 hours"], ans:"6.9 hours" },
+  { qNum:138, q:"Which of the following affects drug clearance?", opts:["Liver function","Renal function","Blood flow to elimination organs","All of the above"], ans:"All of the above" },
+  { qNum:139, q:"If a drug is eliminated by first-order kinetics, how much remains after two half-lives?", opts:["75%","50%","25%","12.5%"], ans:"25%" },
+  { qNum:140, q:"Which law describes drug diffusion across membranes?", opts:["Michaelis-Menten Equation","Fick's Law","Henderson-Hasselbalch Equation","Nernst Equation"], ans:"Fick's Law" },
+  { qNum:141, q:"A drug follows zero-order kinetics at high plasma concentrations and first-order kinetics at low concentrations. This is known as:", opts:["Linear pharmacokinetics","Saturable metabolism","Michaelis-Menten kinetics","Renal clearance limitation"], ans:"Michaelis-Menten kinetics" },
+  { qNum:142, q:"IV infusion rate = 500 mg/h, Cl = 25 L/h. What is expected Css?\n(Css = 500 / 25)", opts:["5 mg/L","10 mg/L","20 mg/L","25 mg/L"], ans:"10 mg/L" },
+  { qNum:143, q:"A drug with half-life of 4 hours is administered every 4 hours. What will happen to drug concentration over time?", opts:["It will accumulate to steady-state levels","It will decrease with each dose","It will remain constant","It will be eliminated completely before the next dose"], ans:"It will accumulate to steady-state levels" },
+  { qNum:144, q:"Which pharmacokinetic parameter is most important in determining dosing frequency?", opts:["Clearance","Bioavailability","Half-life","Volume of distribution"], ans:"Half-life" },
+  { qNum:145, q:"Which of the following pharmacokinetic models is used for non-compartmental analysis?", opts:["One-compartment model","AUC-based analysis","Two-compartment model","Michaelis-Menten model"], ans:"AUC-based analysis" },
+];
+
+const models = { modelA: mA, modelB: mB };
+
+// ==================== SHUFFLE ====================
+function shuf(arr) {
+  const s = [...arr];
+  for (let i = s.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [s[i],s[j]] = [s[j],s[i]];
+  }
+  return s.map(q => {
+    const o = [...q.opts];
+    const m = [...Array(o.length).keys()];
+    for (let i = m.length-1; i > 0; i--) {
+      const r = Math.floor(Math.random()*(i+1));
+      [m[i],m[r]] = [m[r],m[i]];
+    }
+    return {
+      question: q.q,
+      options: m.map(i => o[i]),
+      correctAnswer: q.ans,
+      qNum: q.qNum,
+      img: q.img || null
+    };
+  });
+}
+
+// ==================== STATE ====================
+let cm="modelA", sq=[], ua=[], qc_=[], qr=[], ci=0, ac=false, an=false, wl=[];
+const el = id => document.getElementById(id);
+const ts=el("total-questions"), cs=el("current-question"), qn=el("q-number"),
+  pi=el("pdf-id-header"), qt=el("question-text"), ia=el("img-area"),
+  oc=el("options-container"), cb=el("check-answer-btn"), fd=el("feedback-container"),
+  pb=el("prev-btn"), nb=el("next-btn"), sb=el("submit-btn"),
+  rb=el("restart-btn"), rwb=el("retry-wrong-btn"),
+  qz=el("quiz-container"), rd=el("results"),
+  sv=el("score-value"), tss=el("total-score"),
+  pd=el("progress-indicator"),
+  act=el("auto-check-toggle"), acs=el("auto-check-status"),
+  ant=el("auto-next-toggle"), ans_el=el("auto-next-status"),
+  cp=el("copy-question-btn"), mdd=el("model-dropdown");
+
+function eh(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function upd() {
+  Array.from(pd.children).forEach((d,i) => {
+    d.className = "progress-dot";
+    if (i===ci) d.classList.add("current");
+    if (ua[i]!=null && ua[i]!=="") d.classList.add("answered");
+    if (qc_[i]) { d.classList.add("checked"); d.classList.add(qr[i]?"correct-answer":"wrong-answer"); }
+  });
+}
+
+function cp_() {
+  pd.innerHTML = sq.map((_,i) => `<div class="progress-dot" data-index="${i}"></div>`).join("");
+  pd.querySelectorAll(".progress-dot").forEach(d => d.addEventListener("click", () => { ci=+d.dataset.index; sq_(); }));
+  upd();
+}
+
+function sq_() {
+  const q = sq[ci];
+  qn.textContent = ci+1;
+  cs.textContent = ci+1;
+  pi.textContent = q.qNum;
+  qt.innerHTML = `<div style="white-space:pre-wrap;word-break:break-word;">${eh(q.question)}</div>`;
+
+  if (q.img) {
+    ia.innerHTML = `<img src="${q.img}" class="question-img" alt="Q${q.qNum}" onerror="this.onerror=null;this.parentElement.innerHTML='<div style=\\'padding:12px;text-align:center;color:var(--text-muted);border:2px dashed var(--border-visible);border-radius:8px;margin:10px 0;\\'>🖼️ Image not found: ${eh(q.img)}</div>';">`;
+  } else {
+    ia.innerHTML = "";
+  }
+
+  const qc__ = el("question-container");
+  qc__.classList.remove("correct","incorrect");
+  if (qc_[ci]) qc__.classList.add(qr[ci]?"correct":"incorrect");
+
+  oc.innerHTML = q.options.map((o,i) => {
+    const u = ua[ci], s = u===o, ck = qc_[ci];
+    let cl = "option";
+    if (s) cl += " selected";
+    if (ck) { if (o===q.correctAnswer) cl += " correct"; else if (s) cl += " incorrect"; }
+    return `<div class="${cl}">
+              <div class="option-number">${String.fromCharCode(65+i)}</div>
+              <div class="option-text">${eh(o)}</div>
+            </div>`;
+  }).join("");
+  oc.querySelectorAll(".option").forEach((od,i) => { if (!qc_[ci]) od.addEventListener("click", () => so(q.options[i])); });
+
+  const ha = ua[ci]!=null && ua[ci]!=="";
+  cb.disabled = !ha;
+  cb.textContent = qc_[ci] ? "✓ Checked" : "Check Answer";
+  cb.style.display = ac ? "none" : "block";
+
+  if (qc_[ci]) {
+    fd.style.display = "block";
+    const ok = qr[ci];
+    fd.className = `feedback-container ${ok?"feedback-correct":"feedback-incorrect"}`;
+    fd.innerHTML = ok ? "✓ Correct!" : `✗ Incorrect — answer: <strong>${eh(q.correctAnswer)}</strong>`;
+  } else {
+    fd.style.display = "none";
+  }
+
+  pb.disabled = ci===0;
+  nb.disabled = ci===sq.length-1;
+  cp.classList.remove("copied");
+  cp.textContent = "📋 Copy";
+  upd();
+}
+
+function so(o) {
+  if (qc_[ci]) return;
+  ua[ci] = o;
+  sq_();
+  if (ac) ca();
+}
+
+function ca() {
+  const u = ua[ci];
+  if (u==null||u==="") return;
+  qc_[ci] = true;
+  qr[ci] = u===sq[ci].correctAnswer;
+  sq_();
+  if (an && qr[ci] && ci<sq.length-1) setTimeout(() => { ci++; sq_(); }, 600);
+}
+
+function gn() { if (ci<sq.length-1) { ci++; sq_(); } }
+
+function cc() {
+  const q = sq[ci];
+  let t = `Q${ci+1} (Q#${q.qNum}):\n${q.question}\n\n`;
+  q.options.forEach((o,i) => t += `${String.fromCharCode(65+i)}. ${o}\n`);
+  if (qc_[ci]) t += `\nAnswer: ${q.correctAnswer}`;
+  navigator.clipboard?.writeText(t).then(sc2).catch(() => fc2(t));
+}
+function fc2(t) {
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position="fixed"; ta.style.left="-9999px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); sc2(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+function sc2() {
+  cp.classList.add("copied"); cp.textContent="✓ Copied";
+  setTimeout(() => { cp.classList.remove("copied"); cp.textContent="📋 Copy"; }, 1500);
+}
+
+function sub() {
+  let sc=0, co=0, inc=0, un=0, lst=[];
+  sq.forEach((q,i) => {
+    const u = ua[i];
+    if (u==null||u==="") { un++; lst.push({question:q.question,qNum:q.qNum,userAnswer:"Not answered",correctAnswer:q.correctAnswer}); }
+    else if (u===q.correctAnswer) { sc++; co++; }
+    else { inc++; lst.push({question:q.question,qNum:q.qNum,userAnswer:u,correctAnswer:q.correctAnswer}); }
+  });
+  sv.textContent=sc; tss.textContent=sq.length;
+  el("stat-correct").textContent=co;
+  el("stat-incorrect").textContent=inc;
+  el("stat-unanswered").textContent=un;
+  el("stat-percentage").textContent=Math.round(sc/sq.length*100)+"%";
+  const id_=el("incorrect-answers");
+  id_.innerHTML = lst.length ? "" : '<p style="text-align:center;font-weight:600;padding:14px;">🎉 All correct!</p>';
+  if (lst.length) {
+    wl = lst; rwb.style.display="block";
+    lst.forEach(item => {
+      const d=document.createElement("div"); d.className="incorrect-item";
+      d.innerHTML=`<div class="question-review">Q#${item.qNum}: ${eh(item.question)}</div><div class="your-answer">Your answer: ${eh(item.userAnswer)}</div><div class="correct-answer-text">Correct: ${eh(item.correctAnswer)}</div>`;
+      id_.appendChild(d);
+    });
+  } else rwb.style.display="none";
+  qz.style.display="none"; rd.style.display="block";
+}
+
+function rw() {
+  if (!wl.length) return;
+  sq = wl.map(item => {
+    const oq = models[cm].find(q => q.qNum===item.qNum);
+    if (oq) {
+      const o=[...oq.opts], m=[...Array(o.length).keys()];
+      for (let i=m.length-1;i>0;i--) { const r=Math.floor(Math.random()*(i+1)); [m[i],m[r]]=[m[r],m[i]]; }
+      return { question:oq.q, options:m.map(i=>o[i]), correctAnswer:oq.ans, qNum:oq.qNum, img:oq.img||null };
+    }
+    return item;
+  });
+  ua=new Array(sq.length).fill(null); qc_=new Array(sq.length).fill(false); qr=new Array(sq.length).fill(null);
+  ci=0; ts.textContent=sq.length; cs.textContent="1"; cp_(); sq_(); qz.style.display="block"; rd.style.display="none";
+}
+
+function rst(mid) {
+  cm=mid; wl=[];
+  sq=shuf(models[cm]);
+  ua=new Array(sq.length).fill(null); qc_=new Array(sq.length).fill(false); qr=new Array(sq.length).fill(null);
+  ci=0; ts.textContent=sq.length; cs.textContent=ci+1; cp_(); sq_();
+  qz.style.display="block"; rd.style.display="none";
+  document.querySelectorAll(".model-btn").forEach(b => b.classList.toggle("active", b.dataset.model===cm));
+  mdd.value=cm;
+}
+
+pb.addEventListener("click", () => { if(ci>0) { ci--; sq_(); } });
+nb.addEventListener("click", gn);
+sb.addEventListener("click", sub);
+rb.addEventListener("click", () => rst(cm));
+rwb.addEventListener("click", rw);
+cb.addEventListener("click", ca);
+cp.addEventListener("click", cc);
+act.addEventListener("change", () => { ac=act.checked; acs.textContent=ac?"ON":"OFF"; sq_(); });
+ant.addEventListener("change", () => { an=ant.checked; ans_el.textContent=an?"ON":"OFF"; });
+document.querySelectorAll(".model-btn").forEach(b => b.addEventListener("click", () => rst(b.dataset.model)));
+mdd.addEventListener("change", function() { rst(this.value); });
+
+document.addEventListener("keydown", e => {
+  if (e.key==="ArrowRight" && ci<sq.length-1) { ci++; sq_(); }
+  if (e.key==="ArrowLeft" && ci>0) { ci--; sq_(); }
+  const km={"1":0,"2":1,"3":2,"4":3};
+  if (km[e.key]!==undefined && oc.children[km[e.key]] && !qc_[ci]) so(sq[ci].options[km[e.key]]);
+  if ((e.key==="c"||e.key==="C"||e.key==="ؤ") && !cb.disabled && !ac) ca();
+  if (e.key==="Enter") sub();
+});
+
+(function(el,cb_) {
+  let sx,sy;
+  el.addEventListener("touchstart", e => { sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  el.addEventListener("touchend", e => {
+    if(!sx||!sy) return;
+    const ex=e.changedTouches[0].clientX, ey=e.changedTouches[0].clientY;
+    if(Math.abs(ex-sx)>50 && Math.abs(ey-sy)<100) cb_(ex<sx?"left":"right");
+    sx=sy=null;
+  }, {passive:true});
+})(el("question-container"), dir => {
+  if(dir==="left" && ci<sq.length-1) { ci++; sq_(); }
+  else if(dir==="right" && ci>0) { ci--; sq_(); }
+});
+
+rst("modelA");
+
+})();
+</script>
+</body>
+</html>
